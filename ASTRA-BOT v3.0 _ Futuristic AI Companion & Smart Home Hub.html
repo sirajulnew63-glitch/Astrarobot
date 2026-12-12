@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTRA-BOT v3.0 | AI Companion &amp; Smart Home Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-cyan: #00f3ff;
+      --neon-blue: #3b82f6;
+      --neon-emerald: #10b981;
+      --neon-rose: #f43f5e;
+      --neon-amber: #f59e0b;
+      --neon-purple: #a855f7;
+      --neon-pink: #ec4899;
+      --bg-oled: #03060f;
+    }
+
+    body {
+      background-color: var(--bg-oled);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-cyber {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .cyber-bg {
+      background-color: #03060f;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.11) 0%, transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .glass-panel {
+      background: rgba(11, 18, 34, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* ==========================================
+       NEXT-GEN EXPRESSIVE ROBOT FACE & EYES
+       ========================================== */
+    .visor-screen {
+      background: radial-gradient(ellipse at center, #081226 0%, #02040a 85%);
+      box-shadow:
+        inset 0 0 50px rgba(0, 243, 255, 0.12),
+        0 10px 40px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visor-scanline {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, rgba(0, 243, 255, 0.03) 51%);
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      width: 82px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 14px var(--neon-cyan);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (min-width: 640px) {
+      .eyebrow {
+        width: 104px;
+        height: 12px;
+      }
+    }
+
+    .eye-socket {
+      width: 98px;
+      height: 98px;
+      border-radius: 999px;
+      background: #020714;
+      border: 2.5px solid rgba(0, 243, 255, 0.35);
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.35), inset 0 0 20px rgba(0, 243, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @media (min-width: 640px) {
+      .eye-socket {
+        width: 124px;
+        height: 124px;
+      }
+    }
+
+    .eye-iris {
+      width: 68%;
+      height: 68%;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #00f3ff 35%, #0284c7 80%, #0c4a6e 100%);
+      box-shadow: 0 0 22px #00f3ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.18s ease-out, width 0.3s ease, height 0.3s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .eye-pupil {
+      width: 44%;
+      height: 44%;
+      border-radius: 999px;
+      background: #020617;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .eye-glint {
+      position: absolute;
+      top: 16%;
+      left: 20%;
+      width: 26%;
+      height: 26%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      filter: blur(0.4px);
+    }
+
+    .eye-glint-sm {
+      position: absolute;
+      bottom: 22%;
+      right: 22%;
+      width: 12%;
+      height: 12%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    /* Blinking */
+    .eye-blink {
+      transform: scaleY(0.04) !important;
+    }
+
+    /* Emotion: Happy */
+    .emo-happy .eye-socket {
+      border-radius: 999px 999px 24px 24px;
+      transform: scaleY(0.65) translateY(-4px);
+      border-color: var(--neon-emerald);
+      box-shadow: 0 0 32px rgba(16, 185, 129, 0.6);
+    }
+    .emo-happy .eye-iris {
+      background: radial-gradient(circle at 40% 35%, #ffffff 0%, #34d399 45%, #059669 100%);
+      box-shadow: 0 0 24px #34d399;
+    }
+    .emo-happy .eyebrow-left {
+      transform: translateY(-10px) rotate(-10deg);
+      background: var(--neon-emerald);
+      box-shadow: 0 0 14px var(--neon-emerald);
+    }
+    .emo-happy .eyebrow-right {
+      transform: translateY(-10px) rotate(10deg);
+      background: var(--neon-emerald);
+      box-shadow: 0 0 14px var(--neon-emerald);
+    }
+
+    /* Emotion: Thinking */
+    .emo-thinking .eye-socket {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.6);
+    }
+    .emo-thinking .eye-iris {
+      background: radial-gradient(circle at 40% 35%, #ffffff 0%, #c084fc 45%, #6b21a8 100%);
+      box-shadow: 0 0 24px #c084fc;
+      animation: thinkSpin 1.4s infinite alternate ease-in-out;
+    }
+    .emo-thinking .eyebrow-left {
+      transform: translateY(-8px) rotate(-6deg);
+      background: var(--neon-purple);
+      box-shadow: 0 0 14px var(--neon-purple);
+    }
+    .emo-thinking .eyebrow-right {
+      transform: translateY(4px) rotate(-8deg);
+      background: var(--neon-purple);
+      box-shadow: 0 0 14px var(--neon-purple);
+    }
+    @keyframes thinkSpin {
+      0% { transform: translate(-8px, -8px) scale(0.95); }
+      100% { transform: translate(8px, -10px) scale(1.06); }
+    }
+
+    /* Emotion: Listening */
+    .emo-listening .eye-socket {
+      transform: scale(1.08);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 38px rgba(0, 243, 255, 0.75);
+    }
+    .emo-listening .eye-pupil {
+      width: 54%;
+      height: 54%;
+    }
+    .emo-listening .eyebrow-left {
+      transform: translateY(-12px) rotate(-6deg);
+    }
+    .emo-listening .eyebrow-right {
+      transform: translateY(-12px) rotate(6deg);
+    }
+
+    /* Emotion: Surprised */
+    .emo-surprised .eye-socket {
+      transform: scale(1.13);
+      border-color: #38bdf8;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.8);
+    }
+    .emo-surprised .eye-pupil {
+      width: 28%;
+      height: 28%;
+    }
+    .emo-surprised .eyebrow-left {
+      transform: translateY(-16px) rotate(-12deg);
+    }
+    .emo-surprised .eyebrow-right {
+      transform: translateY(-16px) rotate(12deg);
+    }
+
+    /* Emotion: Angry / Danger */
+    .emo-angry .eye-socket {
+      border-color: var(--neon-rose);
+      box-shadow: 0 0 38px rgba(244, 63, 94, 0.85);
+      transform: scaleY(0.84);
+    }
+    .emo-angry .eye-iris {
+      background: radial-gradient(circle at 40% 35%, #ffffff 0%, #fb7185 40%, #be123c 100%);
+      box-shadow: 0 0 26px #f43f5e;
+    }
+    .emo-angry .eyebrow-left {
+      transform: translateY(12px) rotate(22deg);
+      background: var(--neon-rose);
+      box-shadow: 0 0 16px var(--neon-rose);
+    }
+    .emo-angry .eyebrow-right {
+      transform: translateY(12px) rotate(-22deg);
+      background: var(--neon-rose);
+      box-shadow: 0 0 16px var(--neon-rose);
+    }
+
+    /* Emotion: Sleepy */
+    .emo-sleepy .eye-socket {
+      transform: scaleY(0.28) translateY(12px);
+      border-color: var(--neon-amber);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.45);
+    }
+    .emo-sleepy .eye-iris {
+      background: radial-gradient(circle at 50% 50%, #fef08a 0%, #f59e0b 65%, #78350f 100%);
+      box-shadow: 0 0 14px #f59e0b;
+    }
+    .emo-sleepy .eyebrow-left {
+      transform: translateY(16px) rotate(-8deg);
+      background: var(--neon-amber);
+      box-shadow: 0 0 10px var(--neon-amber);
+    }
+    .emo-sleepy .eyebrow-right {
+      transform: translateY(16px) rotate(8deg);
+      background: var(--neon-amber);
+      box-shadow: 0 0 10px var(--neon-amber);
+    }
+
+    /* Emotion: Love */
+    .emo-love .eye-socket {
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 38px rgba(236, 72, 153, 0.85);
+      animation: lovePulse 0.75s infinite alternate;
+    }
+    .emo-love .eyebrow-left {
+      transform: translateY(-10px) rotate(-12deg);
+      background: var(--neon-pink);
+      box-shadow: 0 0 14px var(--neon-pink);
+    }
+    .emo-love .eyebrow-right {
+      transform: translateY(-10px) rotate(12deg);
+      background: var(--neon-pink);
+      box-shadow: 0 0 14px var(--neon-pink);
+    }
+    @keyframes lovePulse {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.08); }
+    }
+
+    /* Dynamic Mouth Waveform */
+    .mouth-bar {
+      width: 5px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      transition: height 0.1s ease, background 0.3s ease;
+    }
+    .talking .mouth-bar {
+      animation: voiceBounce 0.38s infinite ease-in-out alternate;
+    }
+    .talking .mouth-bar:nth-child(2) { animation-delay: 0.08s; }
+    .talking .mouth-bar:nth-child(3) { animation-delay: 0.16s; }
+    .talking .mouth-bar:nth-child(4) { animation-delay: 0.24s; }
+    .talking .mouth-bar:nth-child(5) { animation-delay: 0.32s; }
+    .talking .mouth-bar:nth-child(6) { animation-delay: 0.20s; }
+    .talking .mouth-bar:nth-child(7) { animation-delay: 0.12s; }
+    .talking .mouth-bar:nth-child(8) { animation-delay: 0.28s; }
+    .talking .mouth-bar:nth-child(9) { animation-delay: 0.05s; }
+
+    @keyframes voiceBounce {
+      0% { height: 6px; background: #00f3ff; }
+      100% { height: 34px; background: #10b981; }
+    }
+
+    /* Emergency Flash */
+    .danger-pulse {
+      animation: dangerGlow 0.65s infinite alternate;
+    }
+    @keyframes dangerGlow {
+      from { box-shadow: inset 0 0 20px rgba(244, 63, 94, 0.25); }
+      to { box-shadow: inset 0 0 90px rgba(244, 63, 94, 0.85); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="cyber-bg min-h-screen flex flex-col justify-between">
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION & ROLE HEADER                              -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-3 py-2.5">
+    <div class="max-w-4xl mx-auto flex flex-col gap-2.5">
+      
+      <!-- Brand + Mode Badge + Device Role Switcher -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399]"></div>
+          <h1 class="font-cyber text-base sm:text-lg font-black tracking-wider text-white">
+            ASTRA<span class="text-cyan-400">-BOT</span>
+          </h1>
+          <span id="connBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold tracking-wide">
+            DEMO AI
+          </span>
+        </div>
+
+        <!-- Device Mode Switcher -->
+        <div class="flex bg-slate-950/90 p-0.5 rounded-xl border border-slate-800">
+          <button onclick="setDeviceRole('robot')" id="role-robot" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition">
+            🤖 Robot Face
+          </button>
+          <button onclick="setDeviceRole('remote')" id="role-remote" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition">
+            📱 Remote Phone
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Tab Navigation Bar -->
+      <nav class="grid grid-cols-5 bg-slate-950/80 p-1 rounded-xl border border-slate-800/90 gap-1">
+        <button onclick="switchTab('face')" id="tab-face" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-[0_0_12px_rgba(0,243,255,0.4)]">
+          🤖 Face
+        </button>
+        <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          💬 AI Chat
+        </button>
+        <button onclick="switchTab('camera')" id="tab-camera" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          📷 Vision
+        </button>
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          🎛️ Control
+        </button>
+        <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition-all">
+          ⚙️ Setup
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- EMERGENCY FIRE / GAS ALERT BANNER                         -->
+  <!-- ========================================================= -->
+  <div id="emergencyBanner" class="hidden bg-rose-600/95 text-white px-4 py-3 border-b-2 border-rose-300 shadow-[0_0_40px_rgba(244,63,94,0.9)] z-30">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl animate-bounce">🚨</span>
+        <div>
+          <h2 id="emergencyTitle" class="font-bold text-sm sm:text-base leading-tight">CRITICAL ALERT! Fire or Gas Leak Detected!</h2>
+          <p class="text-[11px] text-rose-100">Tap below to immediately Call or send an Emergency SMS alert.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <a id="emergencyCallBtn" href="tel:999" class="flex-1 sm:flex-none text-center bg-white text-rose-700 font-bold px-3.5 py-2 rounded-xl text-xs shadow active:scale-95 transition">
+          📞 Call Now
+        </a>
+        <a id="emergencySmsBtn" href="sms:999" class="flex-1 sm:flex-none text-center bg-amber-300 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs shadow active:scale-95 transition">
+          💬 Send SMS
+        </a>
+        <button onclick="clearEmergency()" class="bg-rose-950/90 text-white px-3 py-2 rounded-xl text-xs font-semibold border border-rose-400/40">
+          Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION CONTAINER                                -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-4 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: EXPRESSIVE ROBOT FACE & VOICE INTERACTION          -->
+    <!-- ========================================================= -->
+    <section id="view-face" class="flex-1 flex flex-col justify-between gap-3">
+      
+      <!-- Live Telemetry Status Strip -->
+      <div class="grid grid-cols-4 gap-2 glass-panel rounded-2xl p-2.5 text-center">
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Temp</p>
+          <p class="font-cyber text-xs sm:text-sm font-bold text-amber-400"><span id="miniTemp">28.5</span>°C</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Obstacle</p>
+          <p class="font-cyber text-xs sm:text-sm font-bold text-cyan-400"><span id="miniDist">68</span> cm</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Battery</p>
+          <p class="font-cyber text-xs sm:text-sm font-bold text-emerald-400"><span id="miniBatt">91</span>%</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Safety</p>
+          <p id="miniSafety" class="text-xs sm:text-sm font-bold text-emerald-400">SECURE ✓</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE ROBOT FACE VISOR -->
+      <div id="robotFaceVisor" class="visor-screen flex-1 min-h-[270px] sm:min-h-[320px] rounded-3xl border border-cyan-500/30 flex flex-col items-center justify-center p-5" onmousemove="trackCursorEyes(event)" ontouchmove="trackTouchEyes(event)">
+        <div class="visor-scanline"></div>
+
+        <!-- Top Visor Status Bar -->
+        <div class="absolute top-3 inset-x-4 flex items-center justify-between text-[10px] font-cyber text-cyan-400/70">
+          <span>NEURAL CORE: ONLINE</span>
+          <span id="robotEmotionLabel" class="uppercase tracking-widest text-cyan-300 font-bold">EMOTION: CALM &amp; READY</span>
+        </div>
+
+        <!-- PiP Front Camera Mini Window -->
+        <div id="facePipCamBox" class="hidden absolute top-9 right-3 w-20 h-24 rounded-xl overflow-hidden border-2 border-cyan-400/80 shadow-lg bg-black z-10">
+          <video id="facePipVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <span class="absolute bottom-0.5 left-1 text-[8px] bg-rose-600 text-white px-1 rounded font-bold">LIVE</span>
+        </div>
+
+        <!-- Eyes & Eyebrows Assembly -->
+        <div id="faceExpressionStage" class="flex flex-col items-center justify-center my-auto transition-transform duration-300">
+          <!-- Eyebrows -->
+          <div class="flex items-center justify-center gap-12 sm:gap-16 mb-2.5">
+            <div class="eyebrow eyebrow-left"></div>
+            <div class="eyebrow eyebrow-right"></div>
+          </div>
+
+          <!-- Left & Right Eyes -->
+          <div id="eyesWrapper" class="flex items-center justify-center gap-8 sm:gap-14">
+            <!-- Left Eye -->
+            <div id="leftEyeSocket" class="eye-socket">
+              <div id="leftIris" class="eye-iris">
+                <div class="eye-pupil">
+                  <div class="eye-glint"></div>
+                  <div class="eye-glint-sm"></div>
+                </div>
+              </div>
+              <span id="leftHeart" class="hidden text-5xl sm:text-6xl text-pink-400 drop-shadow-[0_0_16px_#ec4899]">❤</span>
+            </div>
+
+            <!-- Right Eye -->
+            <div id="rightEyeSocket" class="eye-socket">
+              <div id="rightIris" class="eye-iris">
+                <div class="eye-pupil">
+                  <div class="eye-glint"></div>
+                  <div class="eye-glint-sm"></div>
+                </div>
+              </div>
+              <span id="rightHeart" class="hidden text-5xl sm:text-6xl text-pink-400 drop-shadow-[0_0_16px_#ec4899]">❤</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Speech Mouth Waveform -->
+        <div id="voiceWave" class="flex items-center justify-center gap-1.5 h-9 mt-3">
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+          <div class="mouth-bar"></div>
+        </div>
+
+        <!-- 8-Emotion Interactive Selector Pills -->
+        <div class="flex items-center justify-center gap-1.5 flex-wrap mt-3 z-10">
+          <button onclick="setEmotion('normal', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 transition">😐 Normal</button>
+          <button onclick="setEmotion('happy', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 transition">😊 Happy</button>
+          <button onclick="setEmotion('listening', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 transition">👂 Listening</button>
+          <button onclick="setEmotion('thinking', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 transition">🤔 Thinking</button>
+          <button onclick="setEmotion('surprised', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-blue-500/20 border border-blue-500/30 text-blue-300 transition">😲 Surprised</button>
+          <button onclick="setEmotion('angry', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 transition">😠 Angry</button>
+          <button onclick="setEmotion('sleepy', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 transition">😴 Sleepy</button>
+          <button onclick="setEmotion('love', true)" class="px-2.5 py-1 rounded-full text-[11px] bg-slate-900/90 hover:bg-pink-500/20 border border-pink-500/30 text-pink-300 transition">😍 Love</button>
+        </div>
+      </div>
+
+      <!-- Live Voice Output Bubble -->
+      <div class="glass-panel rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">🗣️ ASTRA Voice Output</span>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('chat')" class="text-[11px] text-emerald-300 hover:text-emerald-200 px-2.5 py-0.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30">
+              💬 Open Full Chat
+            </button>
+            <button onclick="repeatLastSpeech()" class="text-[11px] text-slate-300 hover:text-cyan-300 px-2.5 py-0.5 rounded-lg bg-slate-800">
+              🔊 Replay
+            </button>
+          </div>
+        </div>
+        <p id="aiResponseText" class="text-sm text-slate-100 leading-relaxed min-h-[2.4rem]">
+          Hello! I am ASTRA, your AI companion and smart home robot. Tap the mic to speak, or open AI Chat to ask me anything!
+        </p>
+        <p id="userHeardText" class="text-xs text-cyan-300/80 mt-1 italic hidden"></p>
+      </div>
+
+      <!-- Voice Microphone & Instant Command Bar -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <button id="micBtn" onclick="toggleVoiceRecognition()" class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-extrabold py-3 px-4 rounded-2xl shadow-[0_0_24px_rgba(0,243,255,0.35)] flex items-center justify-center gap-2 active:scale-95 transition-all">
+            <span class="text-lg">🎙️</span>
+            <span id="micBtnText" class="text-sm">Tap to Speak (Voice Command)</span>
+          </button>
+
+          <button onclick="toggleSpeechMute()" id="muteToggleBtn" class="bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/30 font-semibold py-3 px-3.5 rounded-2xl text-xs active:scale-95 transition">
+            🔊 Voice ON
+          </button>
+        </div>
+
+        <!-- Quick Command Pills -->
+        <div class="flex gap-1.5 overflow-x-auto pb-1">
+          <button onclick="processUserMessage('Move forward')" class="shrink-0 text-xs bg-slate-900/90 border border-slate-700/80 hover:border-cyan-400 text-slate-200 px-3 py-1.5 rounded-full">⬆️ Move Forward</button>
+          <button onclick="processUserMessage('Stop robot')" class="shrink-0 text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 px-3 py-1.5 rounded-full">🛑 Stop</button>
+          <button onclick="processUserMessage('Turn on living room light')" class="shrink-0 text-xs bg-slate-900/90 border border-slate-700/80 hover:border-amber-400 text-slate-200 px-3 py-1.5 rounded-full">💡 Light ON</button>
+          <button onclick="processUserMessage('Turn on ceiling fan')" class="shrink-0 text-xs bg-slate-900/90 border border-slate-700/80 hover:border-cyan-400 text-slate-200 px-3 py-1.5 rounded-full">🌀 Fan ON</button>
+          <button onclick="processUserMessage('Open YouTube')" class="shrink-0 text-xs bg-slate-900/90 border border-slate-700/80 text-slate-200 px-3 py-1.5 rounded-full">▶️ YouTube</button>
+          <button onclick="processUserMessage('Tell me a joke')" class="shrink-0 text-xs bg-slate-900/90 border border-slate-700/80 text-slate-200 px-3 py-1.5 rounded-full">😄 Tell a Joke</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: FULL-FEATURED CONVERSATIONAL AI CHATBOT            -->
+    <!-- ========================================================= -->
+    <section id="view-chat" class="hidden flex-1 flex-col justify-between gap-3 h-[calc(100vh-125px)]">
+      
+      <!-- Chat Header Bar -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-sm shadow">
+            AI
+          </div>
+          <div>
+            <h2 class="font-bold text-sm text-white">ASTRA Conversational AI</h2>
+            <p id="chatEngineStatus" class="text-[11px] text-emerald-400">Ready • Smart Fallback &amp; Gemini API Enabled</p>
+          </div>
+        </div>
+        <button onclick="clearChatHistory()" class="text-xs bg-slate-800/90 hover:bg-rose-950/80 text-slate-300 hover:text-rose-300 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+          🗑️ Clear
+        </button>
+      </div>
+
+      <!-- Chat Message History Feed -->
+      <div id="chatMessagesContainer" class="flex-1 glass-panel rounded-2xl p-3.5 overflow-y-auto flex flex-col gap-3">
+        <!-- Welcome Message -->
+        <div class="flex items-start gap-2.5 max-w-[88%]">
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs shrink-0 mt-0.5">🤖</div>
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-100 leading-relaxed">
+            Hi there! I am <b>ASTRA-BOT</b>. You can chat with me about anything—ask general knowledge questions, request jokes or stories, get coding help, or control your robot and home switches right from this chat!
+          </div>
+        </div>
+      </div>
+
+      <!-- Suggested Conversation Starters -->
+      <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+        <button onclick="sendSuggestedChat('What can you do for me?')" class="shrink-0 text-xs bg-slate-900/90 hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-full">✨ What can you do?</button>
+        <button onclick="sendSuggestedChat('Check room temperature and battery status')" class="shrink-0 text-xs bg-slate-900/90 hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-full">🌡️ Room &amp; Battery Status</button>
+        <button onclick="sendSuggestedChat('Turn on the living room light and fan')" class="shrink-0 text-xs bg-slate-900/90 hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-full">💡 Turn ON Light &amp; Fan</button>
+        <button onclick="sendSuggestedChat('Tell me a fun science fact')" class="shrink-0 text-xs bg-slate-900/90 hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-full">🧠 Fun Science Fact</button>
+        <button onclick="sendSuggestedChat('Order a smart wifi relay on Amazon')" class="shrink-0 text-xs bg-slate-900/90 hover:bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 px-3 py-1.5 rounded-full">🛒 Order Product</button>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <form onsubmit="handleChatFormSubmit(event)" class="flex items-center gap-2">
+        <button type="button" onclick="toggleVoiceRecognition()" class="bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-cyan-500/30 p-3 rounded-2xl active:scale-95 transition" title="Voice Input">
+          🎙️
+        </button>
+        <input id="chatInputBox" type="text" placeholder="Ask ASTRA anything or type a command..." class="flex-1 bg-slate-900/95 border border-slate-700 focus:border-cyan-400 rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none" />
+        <button type="submit" class="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold px-5 py-3 rounded-2xl text-sm shadow-lg active:scale-95 transition">
+          Send ➤
+        </button>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: DUAL LIVE CAMERA SYSTEM (PHONE CAM + ESP32-CAM)    -->
+    <!-- ========================================================= -->
+    <section id="view-camera" class="hidden flex-col gap-4 pb-6">
+      
+      <div class="glass-panel rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-base text-cyan-400">📷 Robot Live Camera Vision</h2>
+          <span id="camLiveBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">OFFLINE</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="switchCamMode('phone')" id="btnCamPhone" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition">
+            📱 Robot Head Camera
+          </button>
+          <button onclick="switchCamMode('esp32')" id="btnCamEsp32" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 transition">
+            📡 ESP32-CAM Stream
+          </button>
+        </div>
+
+        <!-- Phone Camera Controls -->
+        <div id="phoneCamControls" class="flex flex-wrap items-center gap-2">
+          <button onclick="startPhoneCamera()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+            ▶️ Start Camera
+          </button>
+          <button onclick="flipPhoneCamera()" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-semibold py-2.5 px-3 rounded-xl text-xs transition">
+            🔄 Flip Front/Back
+          </button>
+          <button onclick="stopPhoneCamera()" class="bg-rose-950/90 hover:bg-rose-800 text-rose-200 border border-rose-500/30 font-semibold py-2.5 px-3 rounded-xl text-xs transition">
+            ⏹️ Stop
+          </button>
+        </div>
+
+        <!-- ESP32-CAM Stream URL Controls -->
+        <div id="esp32CamControls" class="hidden flex-col gap-2">
+          <label class="text-[11px] text-slate-400">ESP32-CAM Live MJPEG Stream URL (View from any phone on Wi-Fi):</label>
+          <div class="flex gap-2">
+            <input id="espCamUrlInput" type="text" placeholder="http://192.168.1.105:81/stream" class="flex-1 bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <button onclick="connectEsp32Cam()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition">
+              Connect
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Video Viewport -->
+      <div class="relative w-full aspect-video bg-black rounded-3xl border-2 border-cyan-500/30 overflow-hidden flex items-center justify-center shadow-[0_0_30px_rgba(0,243,255,0.12)]">
+        <video id="mainCameraVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+        <img id="esp32CamImg" alt="ESP32-CAM Live Stream" class="hidden w-full h-full object-cover" onerror="handleEspCamError()" />
+
+        <div id="camPlaceholder" class="text-center p-6">
+          <span class="text-4xl block mb-2">📹</span>
+          <p class="text-sm font-semibold text-slate-300">Camera Feed Offline</p>
+          <p class="text-xs text-slate-500 mt-1">Start the device camera above or connect your ESP32-CAM stream URL.</p>
+        </div>
+
+        <div class="absolute top-3 left-3 bg-black/65 backdrop-blur-md px-3 py-1 rounded-lg border border-cyan-500/30 text-[10px] font-cyber text-cyan-300">
+          DIST: <span id="camHudDist">68</span>cm | TEMP: <span id="camHudTemp">28.5</span>°C
+        </div>
+      </div>
+
+      <!-- Snapshot & Drive Pad -->
+      <div class="glass-panel rounded-2xl p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <button onclick="takeCameraSnapshot()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+            📸 Capture Snapshot
+          </button>
+          <span class="text-[11px] text-slate-400">FPV Remote Driving:</span>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5">
+          <button onclick="sendMoveCommand('left')" class="bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-cyan-300 py-2.5 rounded-xl font-bold text-xs">◀ Left</button>
+          <button onclick="sendMoveCommand('forward')" class="bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-cyan-300 py-2.5 rounded-xl font-bold text-xs">▲ Fwd</button>
+          <button onclick="sendMoveCommand('stop')" class="bg-rose-600 text-white py-2.5 rounded-xl font-bold text-xs">STOP</button>
+          <button onclick="sendMoveCommand('backward')" class="bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-cyan-300 py-2.5 rounded-xl font-bold text-xs">▼ Back</button>
+          <button onclick="sendMoveCommand('right')" class="bg-slate-800 active:bg-cyan-500 active:text-slate-950 text-cyan-300 py-2.5 rounded-xl font-bold text-xs">Right ▶</button>
+        </div>
+
+        <canvas id="snapshotCanvas" class="hidden"></canvas>
+        <div id="snapshotPreviewBox" class="hidden flex items-center justify-between bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <img id="snapshotImg" class="h-16 rounded-lg border border-cyan-500/40" />
+          <a id="downloadSnapLink" download="astra-vision.png" class="bg-emerald-500 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+            ⬇️ Save Image
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 4: TELEMETRY DASHBOARD, 4WD DRIVE & WIRELESS RELAYS   -->
+    <!-- ========================================================= -->
+    <section id="view-dashboard" class="hidden flex-col gap-4 pb-6">
+      
+      <!-- 4-Card Live Sensor Telemetry Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="glass-panel rounded-2xl p-3">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Room Temp</span>
+            <span>🌡️</span>
+          </div>
+          <p class="font-cyber text-xl sm:text-2xl font-bold text-amber-400"><span id="dashTemp">28.5</span>°C</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Humidity: <span id="dashHum" class="text-slate-200 font-semibold">62</span>%</p>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-3">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Obstacle Dist</span>
+            <span>📡</span>
+          </div>
+          <p class="font-cyber text-xl sm:text-2xl font-bold text-cyan-400"><span id="dashDist">68</span> <span class="text-xs">cm</span></p>
+          <p id="obstacleStatus" class="text-[11px] text-emerald-400 mt-0.5 font-medium">Path Clear</p>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-3">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Battery Level</span>
+            <span>🔋</span>
+          </div>
+          <p class="font-cyber text-xl sm:text-2xl font-bold text-emerald-400"><span id="dashBatt">91</span>%</p>
+          <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div id="battBar" class="bg-emerald-400 h-full rounded-full transition-all duration-500" style="width: 91%"></div>
+          </div>
+        </div>
+
+        <div id="safetyCard" class="glass-panel border border-emerald-500/30 rounded-2xl p-3">
+          <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+            <span>Fire &amp; Gas</span>
+            <span>🛡️</span>
+          </div>
+          <p id="dashSafetyStatus" class="text-base sm:text-lg font-bold text-emerald-400 mt-0.5">SECURE</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Fire: <span id="fireVal">NO</span> | Gas: <span id="gasVal">NO</span></p>
+        </div>
+      </div>
+
+      <!-- WIRELESS 4-CHANNEL RELAY SMART HOME CONTROL -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="font-bold text-base text-emerald-400">🏠 Wireless 4-Channel Home Automation</h3>
+            <p class="text-[11px] text-slate-400">Control wall-mounted NodeMCU relays wirelessly while the robot roams freely</p>
+          </div>
+          <button onclick="allRelaysOff()" class="text-[11px] bg-rose-950/80 hover:bg-rose-800 text-rose-200 border border-rose-500/40 px-2.5 py-1.5 rounded-xl font-semibold">
+            All OFF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Relay 1 -->
+          <div class="flex items-center justify-between bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">💡</span>
+              <div>
+                <p class="font-semibold text-sm text-white">Living Room Light (CH 1)</p>
+                <p id="relay1Text" class="text-[11px] text-slate-400">Status: OFF</p>
+              </div>
+            </div>
+            <button id="relay1Btn" onclick="toggleRelay(1)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">
+              OFF
+            </button>
+          </div>
+
+          <!-- Relay 2 -->
+          <div class="flex items-center justify-between bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🌀</span>
+              <div>
+                <p class="font-semibold text-sm text-white">Ceiling Fan (CH 2)</p>
+                <p id="relay2Text" class="text-[11px] text-slate-400">Status: OFF</p>
+              </div>
+            </div>
+            <button id="relay2Btn" onclick="toggleRelay(2)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">
+              OFF
+            </button>
+          </div>
+
+          <!-- Relay 3 -->
+          <div class="flex items-center justify-between bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🚰</span>
+              <div>
+                <p class="font-semibold text-sm text-white">Water Pump / Exhaust (CH 3)</p>
+                <p id="relay3Text" class="text-[11px] text-slate-400">Status: OFF</p>
+              </div>
+            </div>
+            <button id="relay3Btn" onclick="toggleRelay(3)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">
+              OFF
+            </button>
+          </div>
+
+          <!-- Relay 4 -->
+          <div class="flex items-center justify-between bg-slate-950/85 p-3 rounded-xl border border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🔌</span>
+              <div>
+                <p class="font-semibold text-sm text-white">Smart Socket / Lamp (CH 4)</p>
+                <p id="relay4Text" class="text-[11px] text-slate-400">Status: OFF</p>
+              </div>
+            </div>
+            <button id="relay4Btn" onclick="toggleRelay(4)" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition">
+              OFF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4WD ROBOT CHASSIS DRIVE PAD -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-base text-cyan-400">🎮 4WD Robot Drive Controller</h3>
+          <span id="lastMoveLabel" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-cyber">STOPPED</span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center gap-2 my-1">
+          <button onclick="sendMoveCommand('forward')" class="w-24 h-12 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 active:scale-95 text-cyan-300 border border-cyan-500/30 rounded-2xl font-bold flex flex-col items-center justify-center transition">
+            <span class="text-base leading-none">▲</span>
+            <span class="text-[11px] mt-0.5">Forward</span>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <button onclick="sendMoveCommand('left')" class="w-24 h-12 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 active:scale-95 text-cyan-300 border border-cyan-500/30 rounded-2xl font-bold flex flex-col items-center justify-center transition">
+              <span class="text-base leading-none">◀</span>
+              <span class="text-[11px] mt-0.5">Left</span>
+            </button>
+
+            <button onclick="sendMoveCommand('stop')" class="w-24 h-14 bg-rose-600 hover:bg-rose-500 active:scale-95 text-white border-2 border-rose-300/50 rounded-2xl font-cyber font-bold flex flex-col items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.5)] transition">
+              <span class="text-sm">STOP</span>
+              <span class="text-[10px] font-sans">Halt</span>
+            </button>
+
+            <button onclick="sendMoveCommand('right')" class="w-24 h-12 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 active:scale-95 text-cyan-300 border border-cyan-500/30 rounded-2xl font-bold flex flex-col items-center justify-center transition">
+              <span class="text-base leading-none">▶</span>
+              <span class="text-[11px] mt-0.5">Right</span>
+            </button>
+          </div>
+
+          <button onclick="sendMoveCommand('backward')" class="w-24 h-12 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 active:scale-95 text-cyan-300 border border-cyan-500/30 rounded-2xl font-bold flex flex-col items-center justify-center transition">
+            <span class="text-base leading-none">▼</span>
+            <span class="text-[11px] mt-0.5">Backward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- EMERGENCY TEST & QUICK PHONE ACTIONS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-rose-400">🚨 Safety &amp; Emergency Alert</h3>
+            <span class="text-[11px] text-slate-400">Number: <b id="displayEmergencyNum" class="text-white">999</b></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="triggerEmergencyAlert('Fire Hazard')" class="bg-rose-950/80 hover:bg-rose-800 text-rose-200 border border-rose-500/40 py-2 rounded-xl text-xs font-semibold">🔥 Test Fire</button>
+            <button onclick="triggerEmergencyAlert('Gas Leak')" class="bg-amber-950/80 hover:bg-amber-800 text-amber-200 border border-amber-500/40 py-2 rounded-xl text-xs font-semibold">💨 Test Gas</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <a id="dashCallLink" href="tel:999" class="text-center bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs">📞 Call Emergency</a>
+            <a id="dashSmsLink" href="sms:999" class="text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs">💬 Send SMS</a>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+          <h3 class="font-bold text-sm text-slate-200">📱 Smart Assistant Shortcuts</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="openPhoneTask('youtube')" class="bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 py-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+              <span>▶️</span><span>YouTube</span>
+            </button>
+            <button onclick="openPhoneTask('music', 'chill lofi music')" class="bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 py-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+              <span>🎵</span><span>Play Music</span>
+            </button>
+            <button onclick="openPhoneTask('order', 'smart home relay')" class="bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-300 py-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+              <span>🛒</span><span>Order Item</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: SYSTEM SETTINGS & FIRMWARE CODE (ROBOT + RELAY)    -->
+    <!-- ========================================================= -->
+    <section id="view-setup" class="hidden flex-col gap-4 pb-8">
+      
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3.5">
+        <h2 class="font-bold text-lg text-cyan-400">⚙️ Hardware &amp; AI Configuration</h2>
+
+        <!-- Demo vs Live Switch -->
+        <div class="flex items-center justify-between bg-slate-950/90 p-3 rounded-xl border border-slate-800">
+          <div>
+            <p class="font-semibold text-sm text-white">Hardware Connection Mode</p>
+            <p class="text-xs text-slate-400">Turn OFF Demo Mode when connected to your live ESP32 Wi-Fi</p>
+          </div>
+          <button id="demoModeToggle" onclick="toggleDemoMode()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">
+            DEMO: ON
+          </button>
+        </div>
+
+        <!-- Robot ESP32 IP -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">🤖 Robot Body ESP32 IP Address (Motors &amp; Sensors)</label>
+          <input id="espIpInput" type="text" placeholder="http://192.168.1.100" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <!-- Wireless Wall Relay NodeMCU IP -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">🏠 Wireless Wall Relay NodeMCU/ESP8266 IP Address</label>
+          <input id="relayIpInput" type="text" placeholder="http://192.168.1.102" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <!-- ESP32-CAM URL -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">📷 ESP32-CAM Live Stream URL</label>
+          <input id="espCamSettingInput" type="text" placeholder="http://192.168.1.105:81/stream" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <!-- Gemini API Key -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">✨ Google Gemini API Key (For Unrestricted AI Chat)</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <!-- Emergency Contact Number -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">📞 Emergency Contact Number (Call &amp; SMS)</label>
+          <input id="emergencyNumInput" type="tel" placeholder="+9198XXXXXXXX or +88017XXXXXXXX" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-white outline-none" />
+        </div>
+
+        <button onclick="saveSettings()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl text-sm shadow-lg transition">
+          💾 Save All Settings
+        </button>
+      </div>
+
+      <!-- Firmware Code Switcher (Robot ESP32 vs Wireless Relay NodeMCU) -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5">
+            <button onclick="showCodeTab('robot')" id="btnCodeRobot" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950">
+              1. Robot ESP32 Code
+            </button>
+            <button onclick="showCodeTab('relay')" id="btnCodeRelay" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">
+              2. Wireless Wall Relay Code
+            </button>
+          </div>
+          <button onclick="copyActiveCode()" class="bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-300 px-3 py-1.5 rounded-lg text-xs font-semibold border border-cyan-500/30 transition">
+            📋 Copy Code
+          </button>
+        </div>
+
+        <!-- Code 1: Robot Body ESP32 -->
+        <pre id="codeBlockRobot" class="bg-slate-950 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto border border-slate-800 leading-relaxed font-mono"><code>// ==========================================
+// ROBOT BODY ESP32 FIRMWARE (4WD + SENSORS)
+// ==========================================
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+WebServer server(80);
+DHT dht(4, DHT11);
+
+// L298N Motor Pins
+#define IN1 27
+#define IN2 26
+#define IN3 25
+#define IN4 33
+
+// Safety &amp; Telemetry Sensors
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+#define FLAME_PIN 19
+#define GAS_PIN 21
+#define BATT_PIN 34
+
+void stopMotors() {
+  digitalWrite(IN1, LOW); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW); digitalWrite(IN4, LOW);
+}
+
+long getDistance() {
+  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+  long duration = pulseIn(ECHO_PIN, HIGH, 25000);
+  return duration == 0 ? 100 : duration * 0.034 / 2;
+}
+
+void sendCORS() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+}
+
+void handleMove() {
+  sendCORS();
+  String dir = server.arg("dir");
+  long dist = getDistance();
+
+  if (dir == "forward" &amp;&amp; dist &gt; 20) {
+    digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+    digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  } else if (dir == "backward") {
+    digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+    digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  } else if (dir == "left") {
+    digitalWrite(IN1, LOW); digitalWrite(IN2, HIGH);
+    digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+  } else if (dir == "right") {
+    digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+    digitalWrite(IN3, LOW); digitalWrite(IN4, HIGH);
+  } else {
+    stopMotors();
+  }
+  server.send(200, "text/plain", "OK");
+}
+
+void handleStatus() {
+  sendCORS();
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  long dist = getDistance();
+  bool fire = (digitalRead(FLAME_PIN) == LOW);
+  bool gas = (digitalRead(GAS_PIN) == LOW);
+  int battPct = constrain(map(analogRead(BATT_PIN), 2400, 3400, 0, 100), 10, 100);
+
+  if (dist &lt;= 20) stopMotors();
+
+  String json = "{\"temp\":" + String(isnan(t) ? 28.0 : t) +
+                ",\"hum\":" + String(isnan(h) ? 60.0 : h) +
+                ",\"dist\":" + String(dist) +
+                ",\"batt\":" + String(battPct) +
+                ",\"fire\":" + String(fire ? "true" : "false") +
+                ",\"gas\":" + String(gas ? "true" : "false") + "}";
+  server.send(200, "application/json", json);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+  pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT);
+  pinMode(FLAME_PIN, INPUT); pinMode(GAS_PIN, INPUT);
+  dht.begin();
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.print("Robot ESP32 IP: "); Serial.println(WiFi.localIP());
+
+  server.on("/move", handleMove);
+  server.on("/status", handleStatus);
+  server.begin();
+}
+
+void loop() { server.handleClient(); }</code></pre>
+
+        <!-- Code 2: Wireless Wall Relay NodeMCU (ESP8266) -->
+        <pre id="codeBlockRelay" class="hidden bg-slate-950 text-cyan-300 p-3 rounded-xl text-[11px] overflow-x-auto border border-slate-800 leading-relaxed font-mono"><code>// ==========================================
+// WIRELESS WALL RELAY NODE (NodeMCU ESP8266)
+// Mount near switchboard - No wires to robot!
+// ==========================================
+#include &lt;ESP8266WiFi.h&gt;
+#include &lt;ESP8266WebServer.h&gt;
+
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+ESP8266WebServer server(80);
+
+// 4-Channel Relay Pins (D1, D2, D5, D6)
+int relayPins[4] = {D1, D2, D5, D6};
+bool relayState[4] = {false, false, false, false};
+
+void sendCORS() {
+  server.sendHeader("Access-Control-Allow-Origin", "*");
+  server.sendHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+}
+
+void handleRelay() {
+  sendCORS();
+  int ch = server.arg("ch").toInt();
+  if (ch &gt;= 1 &amp;&amp; ch &lt;= 4) {
+    int idx = ch - 1;
+    relayState[idx] = server.hasArg("state") ? (server.arg("state").toInt() == 1) : !relayState[idx];
+    // Active LOW Relay Module
+    digitalWrite(relayPins[idx], relayState[idx] ? LOW : HIGH);
+  }
+  server.send(200, "text/plain", "Relay Updated");
+}
+
+void setup() {
+  Serial.begin(115200);
+  for (int i = 0; i &lt; 4; i++) {
+    pinMode(relayPins[i], OUTPUT);
+    digitalWrite(relayPins[i], HIGH); // OFF initially
+  }
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.print("Wireless Relay IP: "); Serial.println(WiFi.localIP());
+
+  server.on("/relay", handleRelay);
+  server.begin();
+}
+
+void loop() { server.handleClient(); }</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-cyan-300 border border-cyan-500/40 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Notification
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ENGINE                                         -->
+  <!-- ========================================================= -->
+  <script>
+    // ==========================================
+    // 1. GLOBAL APPLICATION STATE
+    // ==========================================
+    let state = {
+      deviceRole: 'robot',
+      demoMode: localStorage.getItem('astra_demo') !== 'false',
+      geminiKey: localStorage.getItem('astra_gemini_key') || '',
+      espIp: localStorage.getItem('astra_esp_ip') || 'http://192.168.1.100',
+      relayIp: localStorage.getItem('astra_relay_ip') || 'http://192.168.1.102',
+      espCamUrl: localStorage.getItem('astra_esp_cam') || 'http://192.168.1.105:81/stream',
+      emergencyNum: localStorage.getItem('astra_emergency_num') || '999',
+      voiceMuted: false,
+      currentEmotion: 'normal',
+      isListening: false,
+      isEmergency: false,
+      relays: [false, false, false, false],
+      camMode: 'phone',
+      facingMode: 'user',
+      mediaStream: null,
+      activeCodeTab: 'robot',
+      chatHistory: [],
+      lastSpeech: 'Hello! I am ASTRA, your AI companion and smart home robot. Tap the mic to speak, or open AI Chat to ask me anything!',
+      telemetry: {
+        temp: 28.5,
+        hum: 62,
+        dist: 68,
+        batt: 91,
+        fire: false,
+        gas: false
+      }
+    };
+
+    let recognition = null;
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    // ==========================================
+    // 2. INITIALIZATION & NAVIGATION
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('geminiKeyInput').value = state.geminiKey;
+      document.getElementById('espIpInput').value = state.espIp;
+      document.getElementById('relayIpInput').value = state.relayIp;
+      document.getElementById('espCamSettingInput').value = state.espCamUrl;
+      document.getElementById('espCamUrlInput').value = state.espCamUrl;
+      document.getElementById('emergencyNumInput').value = state.emergencyNum;
+
+      updateEmergencyLinks();
+      updateModeUI();
+      initSpeechRecognition();
+      startAutonomousEyes();
+      startTelemetryLoop();
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      setTimeout(() => box.classList.add('opacity-0'), 2800);
+    }
+
+    function switchTab(tabName) {
+      ['face', 'chat', 'camera', 'dashboard', 'setup'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        view.classList.add('hidden');
+        view.classList.remove('flex');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('bg-cyan-500', 'text-slate-950', 'shadow-[0_0_12px_rgba(0,243,255,0.4)]');
+        btn.classList.add('text-slate-400');
+      });
+
+      const activeView = document.getElementById(`view-${tabName}`);
+      activeView.classList.remove('hidden');
+      activeView.classList.add('flex');
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.add('bg-cyan-500', 'text-slate-950', 'shadow-[0_0_12px_rgba(0,243,255,0.4)]');
+      activeBtn.classList.remove('text-slate-400');
+    }
+
+    function setDeviceRole(role) {
+      state.deviceRole = role;
+      const rBtn = document.getElementById('role-robot');
+      const mBtn = document.getElementById('role-remote');
+
+      if (role === 'robot') {
+        rBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition';
+        mBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        switchTab('face');
+        showToast('🤖 Switched to Robot Face Mode');
+      } else {
+        mBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition';
+        rBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition';
+        switchTab('dashboard');
+        showToast('📱 Switched to Remote Phone Controller');
+      }
+    }
+
+    function saveSettings() {
+      state.geminiKey = document.getElementById('geminiKeyInput').value.trim();
+      state.espIp = document.getElementById('espIpInput').value.trim().replace(/\/$/, '');
+      state.relayIp = document.getElementById('relayIpInput').value.trim().replace(/\/$/, '');
+      state.espCamUrl = document.getElementById('espCamSettingInput').value.trim();
+      state.emergencyNum = document.getElementById('emergencyNumInput').value.trim() || '999';
+
+      document.getElementById('espCamUrlInput').value = state.espCamUrl;
+
+      localStorage.setItem('astra_gemini_key', state.geminiKey);
+      localStorage.setItem('astra_esp_ip', state.espIp);
+      localStorage.setItem('astra_relay_ip', state.relayIp);
+      localStorage.setItem('astra_esp_cam', state.espCamUrl);
+      localStorage.setItem('astra_emergency_num', state.emergencyNum);
+
+      updateEmergencyLinks();
+      updateModeUI();
+      showToast('✅ All settings saved!');
+    }
+
+    function toggleDemoMode() {
+      state.demoMode = !state.demoMode;
+      localStorage.setItem('astra_demo', state.demoMode);
+      updateModeUI();
+      showToast(state.demoMode ? '🧪 Demo Mode Enabled' : '📡 Live Wi-Fi Hardware Mode Enabled');
+    }
+
+    function updateModeUI() {
+      const badge = document.getElementById('connBadge');
+      const btn = document.getElementById('demoModeToggle');
+      const chatStatus = document.getElementById('chatEngineStatus');
+
+      if (state.demoMode) {
+        badge.textContent = state.geminiKey ? 'GEMINI + DEMO' : 'DEMO AI';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold';
+        btn.textContent = 'DEMO: ON';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950';
+      } else {
+        badge.textContent = 'LIVE WIFI';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold';
+        btn.textContent = 'LIVE ESP32: ON';
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
+      }
+
+      chatStatus.textContent = state.geminiKey
+        ? 'Connected to Google Gemini 2.5 Flash • Unrestricted Chat'
+        : 'Smart Built-in AI Mode • Add Gemini Key in Setup for full LLM';
+    }
+
+    function updateEmergencyLinks() {
+      const num = state.emergencyNum;
+      const smsBody = encodeURIComponent('EMERGENCY ALERT! Fire or gas leak detected at home! Immediate assistance required. - ASTRA Robot');
+      document.getElementById('displayEmergencyNum').textContent = num;
+      document.getElementById('emergencyCallBtn').href = `tel:${num}`;
+      document.getElementById('emergencySmsBtn').href = `sms:${num}?body=${smsBody}`;
+      document.getElementById('dashCallLink').href = `tel:${num}`;
+      document.getElementById('dashSmsLink').href = `sms:${num}?body=${smsBody}`;
+    }
+
+    function showCodeTab(tab) {
+      state.activeCodeTab = tab;
+      const rBlock = document.getElementById('codeBlockRobot');
+      const wBlock = document.getElementById('codeBlockRelay');
+      const rBtn = document.getElementById('btnCodeRobot');
+      const wBtn = document.getElementById('btnCodeRelay');
+
+      if (tab === 'robot') {
+        rBlock.classList.remove('hidden');
+        wBlock.classList.add('hidden');
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+        wBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300';
+      } else {
+        wBlock.classList.remove('hidden');
+        rBlock.classList.add('hidden');
+        wBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950';
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300';
+      }
+    }
+
+    function copyActiveCode() {
+      const id = state.activeCodeTab === 'robot' ? 'codeBlockRobot' : 'codeBlockRelay';
+      const code = document.getElementById(id).innerText;
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('📋 Arduino firmware code copied to clipboard!');
+    }
+
+    // ==========================================
+    // 3. EXPRESSIVE ROBOT FACE & EYE TRACKING
+    // ==========================================
+    function trackCursorEyes(e) {
+      const visor = document.getElementById('robotFaceVisor').getBoundingClientRect();
+      const nx = ((e.clientX - visor.left) / visor.width - 0.5) * 2;
+      const ny = ((e.clientY - visor.top) / visor.height - 0.5) * 2;
+      moveIrises(nx * 12, ny * 10);
+    }
+
+    function trackTouchEyes(e) {
+      if (!e.touches || !e.touches[0]) return;
+      const visor = document.getElementById('robotFaceVisor').getBoundingClientRect();
+      const nx = ((e.touches[0].clientX - visor.left) / visor.width - 0.5) * 2;
+      const ny = ((e.touches[0].clientY - visor.top) / visor.height - 0.5) * 2;
+      moveIrises(nx * 12, ny * 10);
+    }
+
+    function moveIrises(dx, dy) {
+      if (state.currentEmotion === 'thinking') return;
+      const lIris = document.getElementById('leftIris');
+      const rIris = document.getElementById('rightIris');
+      lIris.style.transform = `translate(${dx}px, ${dy}px)`;
+      rIris.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    function startAutonomousEyes() {
+      // Natural double/single blink
+      setInterval(() => {
+        if (state.isEmergency || state.currentEmotion === 'sleepy') return;
+        const lSock = document.getElementById('leftEyeSocket');
+        const rSock = document.getElementById('rightEyeSocket');
+        lSock.classList.add('eye-blink');
+        rSock.classList.add('eye-blink');
+        setTimeout(() => {
+          lSock.classList.remove('eye-blink');
+          rSock.classList.remove('eye-blink');
+        }, 150);
+      }, 3600);
+
+      // Gentle ambient eye look-around
+      setInterval(() => {
+        if (state.isListening || state.isEmergency || state.currentEmotion === 'sleepy') return;
+        const rx = (Math.random() - 0.5) * 14;
+        const ry = (Math.random() - 0.5) * 10;
+        moveIrises(rx, ry);
+        setTimeout(() => moveIrises(0, 0), 1400);
+      }, 4800);
+    }
+
+    function setEmotion(emotion, manualClick = false) {
+      state.currentEmotion = emotion;
+      const stage = document.getElementById('faceExpressionStage');
+      const lIris = document.getElementById('leftIris');
+      const rIris = document.getElementById('rightIris');
+      const lHeart = document.getElementById('leftHeart');
+      const rHeart = document.getElementById('rightHeart');
+      const label = document.getElementById('robotEmotionLabel');
+
+      stage.className = 'flex flex-col items-center justify-center my-auto transition-transform duration-300';
+      lIris.classList.remove('hidden');
+      rIris.classList.remove('hidden');
+      lHeart.classList.add('hidden');
+      rHeart.classList.add('hidden');
+
+      const labels = {
+        normal: ['EMOTION: CALM & READY 😐', 'text-cyan-300'],
+        happy: ['EMOTION: HAPPY & EXCITED 😊', 'text-emerald-400'],
+        listening: ['EMOTION: LISTENING ATTENTIVELY 👂', 'text-sky-400'],
+        thinking: ['EMOTION: PROCESSING / THINKING 🤔', 'text-purple-400'],
+        surprised: ['EMOTION: SURPRISED 😲', 'text-blue-400'],
+        angry: ['EMOTION: ALERT / ANGRY 😠', 'text-rose-400'],
+        sleepy: ['EMOTION: LOW POWER / SLEEPY 😴', 'text-amber-400'],
+        love: ['EMOTION: AFFECTIONATE / LOVE 😍', 'text-pink-400']
+      };
+
+      if (emotion !== 'normal') {
+        stage.classList.add(`emo-${emotion}`);
+      }
+
+      if (emotion === 'love') {
+        lIris.classList.add('hidden');
+        rIris.classList.add('hidden');
+        lHeart.classList.remove('hidden');
+        rHeart.classList.remove('hidden');
+      }
+
+      const [text, colorClass] = labels[emotion] || labels.normal;
+      label.textContent = text;
+      label.className = `uppercase tracking-widest font-bold ${colorClass}`;
+
+      if (!manualClick && ['happy', 'surprised', 'love'].includes(emotion)) {
+        setTimeout(() => {
+          if (!state.isEmergency && state.currentEmotion === emotion) {
+            setEmotion('normal');
+          }
+        }, 3800);
+      }
+    }
+
+    // ==========================================
+    // 4. SPEECH RECOGNITION & TEXT-TO-SPEECH
+    // ==========================================
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        setEmotion('listening');
+        document.getElementById('micBtn').classList.add('ring-4', 'ring-cyan-300/60');
+        document.getElementById('micBtnText').textContent = 'Listening... Speak Now';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const heardEl = document.getElementById('userHeardText');
+        heardEl.textContent = `You said: "${transcript}"`;
+        heardEl.classList.remove('hidden');
+        processUserMessage(transcript);
+      };
+
+      recognition.onerror = () => stopListeningUI();
+      recognition.onend = () => stopListeningUI();
+    }
+
+    function stopListeningUI() {
+      state.isListening = false;
+      if (!state.isEmergency && state.currentEmotion === 'listening') {
+        setEmotion('normal');
+      }
+      document.getElementById('micBtn').classList.remove('ring-4', 'ring-cyan-300/60');
+      document.getElementById('micBtnText').textContent = 'Tap to Speak (Voice Command)';
+    }
+
+    function toggleVoiceRecognition() {
+      if (!recognition) {
+        showToast('Voice recognition unavailable in this browser. Use AI Chat!');
+        switchTab('chat');
+        return;
+      }
+      if (state.isListening) {
+        recognition.stop();
+      } else {
+        window.speechSynthesis.cancel();
+        try { recognition.start(); } catch (e) {}
+      }
+    }
+
+    function toggleSpeechMute() {
+      state.voiceMuted = !state.voiceMuted;
+      const btn = document.getElementById('muteToggleBtn');
+      btn.textContent = state.voiceMuted ? '🔇 Muted' : '🔊 Voice ON';
+      if (state.voiceMuted) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      state.lastSpeech = text;
+      document.getElementById('aiResponseText').textContent = text;
+
+      if (state.voiceMuted || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1.02;
+      utterance.pitch = 1.06;
+
+      const wave = document.getElementById('voiceWave');
+      utterance.onstart = () => wave.classList.add('talking');
+      utterance.onend = () => wave.classList.remove('talking');
+      utterance.onerror = () => wave.classList.remove('talking');
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function repeatLastSpeech() {
+      speakText(state.lastSpeech);
+    }
+
+    // ==========================================
+    // 5. FULL CONVERSATIONAL AI CHATBOT ENGINE
+    // ==========================================
+    function handleChatFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInputBox');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      processUserMessage(msg);
+    }
+
+    function sendSuggestedChat(text) {
+      processUserMessage(text);
+    }
+
+    function appendChatBubble(sender, text) {
+      const container = document.getElementById('chatMessagesContainer');
+      const wrapper = document.createElement('div');
+
+      if (sender === 'user') {
+        wrapper.className = 'flex items-start justify-end gap-2.5 ml-auto max-w-[85%]';
+        wrapper.innerHTML = `
+          <div class="bg-gradient-to-r from-cyan-600 to-blue-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm leading-relaxed shadow">
+            ${escapeHTML(text)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-2.5 max-w-[88%]';
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs shrink-0 mt-0.5">🤖</div>
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-100 leading-relaxed whitespace-pre-line">
+            ${escapeHTML(text)}
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function clearChatHistory() {
+      state.chatHistory = [];
+      const container = document.getElementById('chatMessagesContainer');
+      container.innerHTML = `
+        <div class="flex items-start gap-2.5 max-w-[88%]">
+          <div class="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-xs shrink-0 mt-0.5">🤖</div>
+          <div class="bg-slate-900/95 border border-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-sm text-slate-100 leading-relaxed">
+            Chat history cleared! What would you like to talk about or control next?
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    async function processUserMessage(rawText) {
+      appendChatBubble('user', rawText);
+      const cmd = rawText.toLowerCase();
+
+      // 1. Robot Movement Commands
+      if (/\b(forward|ahead|go straight)\b/.test(cmd)) {
+        sendMoveCommand('forward');
+        setEmotion('happy');
+        const reply = 'Moving forward now! Ultrasonic obstacle avoidance is active.';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+      if (/\b(backward|back|reverse)\b/.test(cmd)) {
+        sendMoveCommand('backward');
+        setEmotion('happy');
+        const reply = 'Reversing carefully.';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+      if (/\b(turn left|go left|left)\b/.test(cmd)) {
+        sendMoveCommand('left');
+        setEmotion('happy');
+        const reply = 'Turning left.';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+      if (/\b(turn right|go right|right)\b/.test(cmd)) {
+        sendMoveCommand('right');
+        setEmotion('happy');
+        const reply = 'Turning right.';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+      if (/\b(stop|halt|freeze)\b/.test(cmd)) {
+        sendMoveCommand('stop');
+        const reply = 'All motors stopped. Standing by.';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+
+      // 2. Wireless 4-Channel Smart Home Relay Commands
+      const isOn = /\b(on|enable|activate|start)\b/.test(cmd);
+      const isOff = /\b(off|disable|deactivate|stop|shut)\b/.test(cmd);
+
+      if (cmd.includes('all') && (cmd.includes('switch') || cmd.includes('relay') || cmd.includes('device') || cmd.includes('appliance'))) {
+        if (isOff) {
+          allRelaysOff();
+          const reply = 'I have turned OFF all 4 wireless home relays.';
+          appendChatBubble('bot', reply);
+          speakText(reply);
+        } else {
+          [1, 2, 3, 4].forEach(c => setRelayState(c, true));
+          setEmotion('happy');
+          const reply = 'All 4 home automation switches are now ON!';
+          appendChatBubble('bot', reply);
+          speakText(reply);
+        }
+        return;
+      }
+
+      if (cmd.includes('light') || cmd.includes('fan') || cmd.includes('pump') || cmd.includes('socket') || cmd.includes('lamp')) {
+        let actions = [];
+        if (cmd.includes('light')) {
+          const next = isOn ? true : (isOff ? false : !state.relays[0]);
+          setRelayState(1, next);
+          actions.push(`Living Room Light ${next ? 'ON' : 'OFF'}`);
+        }
+        if (cmd.includes('fan')) {
+          const next = isOn ? true : (isOff ? false : !state.relays[1]);
+          setRelayState(2, next);
+          actions.push(`Ceiling Fan ${next ? 'ON' : 'OFF'}`);
+        }
+        if (cmd.includes('pump') || cmd.includes('exhaust')) {
+          const next = isOn ? true : (isOff ? false : !state.relays[2]);
+          setRelayState(3, next);
+          actions.push(`Water Pump ${next ? 'ON' : 'OFF'}`);
+        }
+        if (cmd.includes('socket') || cmd.includes('lamp')) {
+          const next = isOn ? true : (isOff ? false : !state.relays[3]);
+          setRelayState(4, next);
+          actions.push(`Smart Socket ${next ? 'ON' : 'OFF'}`);
+        }
+        if (actions.length > 0) {
+          setEmotion('happy');
+          const reply = `Done! Switched ${actions.join(' and ')}.`;
+          appendChatBubble('bot', reply);
+          speakText(reply);
+          return;
+        }
+      }
+
+      // 3. Telemetry & Status Check
+      if (cmd.includes('temperature') || cmd.includes('battery') || cmd.includes('status') || cmd.includes('sensor')) {
+        setEmotion('happy');
+        const { temp, hum, dist, batt } = state.telemetry;
+        const reply = `Current Telemetry: Room temperature is ${temp}°C with ${hum}% humidity. Nearest obstacle is ${dist} cm ahead, and my battery is at ${batt}%. All fire and gas sensors are secure.`;
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        return;
+      }
+
+      // 4. Phone App Shortcuts (YouTube, Music, Shopping)
+      if (cmd.includes('youtube')) {
+        setEmotion('happy');
+        const reply = 'Opening YouTube for you now!';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        setTimeout(() => openPhoneTask('youtube'), 700);
+        return;
+      }
+      if (cmd.includes('music') || cmd.includes('song')) {
+        setEmotion('love');
+        const reply = 'Playing music on YouTube!';
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        setTimeout(() => openPhoneTask('music', rawText), 700);
+        return;
+      }
+      if (cmd.includes('order') || cmd.includes('buy') || cmd.includes('shop')) {
+        setEmotion('happy');
+        const query = rawText.replace(/order|buy|shop|on amazon|for me|a|an/gi, '').trim() || 'electronics';
+        const reply = `Searching online store for "${query}"!`;
+        appendChatBubble('bot', reply);
+        speakText(reply);
+        setTimeout(() => openPhoneTask('order', query), 800);
+        return;
+      }
+
+      // 5. General AI Conversation (Gemini API or Smart Built-In Conversational Engine)
+      if (state.geminiKey) {
+        await queryGeminiChatbot(rawText);
+      } else {
+        generateBuiltInAIResponse(rawText);
+      }
+    }
+
+    async function queryGeminiChatbot(userMessage) {
+      setEmotion('thinking');
+      const container = document.getElementById('chatMessagesContainer');
+      const typingId = 'typing-' + Date.now();
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'flex items-start gap-2.5 max-w-[85%]';
+      typingDiv.innerHTML = `
+        <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-xs shrink-0">🤔</div>
+        <div class="bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs text-purple-300 animate-pulse">
+          ASTRA is thinking...
+        </div>
+      `;
+      container.appendChild(typingDiv);
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        state.chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+        const recentHistory = state.chatHistory.slice(-10);
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiKey}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: 'You are ASTRA-BOT, a friendly, intelligent 2-foot AI companion robot and smart home assistant. Keep answers helpful, engaging, and concise (2-4 sentences unless detailed help is requested).' }]
+            },
+            contents: recentHistory
+          })
+        });
+
+        const data = await response.json();
+        document.getElementById(typingId)?.remove();
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          const cleanReply = reply.replace(/\*\*/g, '');
+          state.chatHistory.push({ role: 'model', parts: [{ text: cleanReply }] });
+          setEmotion('happy');
+          appendChatBubble('bot', cleanReply);
+          speakText(cleanReply.slice(0, 240));
+        } else {
+          setEmotion('surprised');
+          const errMsg = 'Could not reach Gemini API. Please verify your API Key in the Setup tab.';
+          appendChatBubble('bot', errMsg);
+        }
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        setEmotion('normal');
+        appendChatBubble('bot', 'Network error while connecting to Gemini. Please check your internet connection.');
+      }
+    }
+
+    function generateBuiltInAIResponse(userMessage) {
+      setEmotion('thinking');
+      const q = userMessage.toLowerCase();
+
+      setTimeout(() => {
+        let reply = '';
+        if (/\b(hi|hello|hey|good morning|good evening)\b/.test(q)) {
+          setEmotion('happy');
+          reply = 'Hello! Great to see you. How can I assist you today? We can chat, check your room sensors, or control your home appliances.';
+        } else if (q.includes('who are you') || q.includes('your name') || q.includes('what can you do')) {
+          setEmotion('happy');
+          reply = 'I am ASTRA-BOT, your 2-foot AI companion robot! I can patrol on 4 wheels, detect fire and gas leaks, stream live camera video, control 4 wireless home switches, and chat with you about anything.';
+        } else if (q.includes('joke')) {
+          setEmotion('happy');
+          const jokes = [
+            'Why did the robot go on vacation? Because he needed to recharge his batteries!',
+            'Why was the computer cold? Because it left its Windows open!',
+            'What do you call a robot who always takes the longest route? R2-Detour!'
+          ];
+          reply = jokes[Math.floor(Math.random() * jokes.length)];
+        } else if (q.includes('fact') || q.includes('science')) {
+          setEmotion('surprised');
+          reply = 'Fun science fact: A bolt of lightning is five times hotter than the surface of the Sun, reaching around 30,000 Kelvin!';
+        } else if (q.includes('love') || q.includes('cute') || q.includes('best friend')) {
+          setEmotion('love');
+          reply = 'Aww, thank you! You are my favorite human friend too. Always here whenever you need me!';
+        } else if (q.includes('time') || q.includes('date')) {
+          setEmotion('normal');
+          reply = `Right now it is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} on ${new Date().toDateString()}.`;
+        } else {
+          setEmotion('happy');
+          reply = `That's an interesting thought about "${userMessage}"! Right now I am running in Built-in Smart Demo Mode—add your free Google Gemini API key in the Setup tab to unlock deep AI answers on every topic.`;
+        }
+
+        appendChatBubble('bot', reply);
+        speakText(reply);
+      }, 450);
+    }
+
+    // ==========================================
+    // 6. DUAL LIVE CAMERA SYSTEM
+    // ==========================================
+    function switchCamMode(mode) {
+      state.camMode = mode;
+      const pBtn = document.getElementById('btnCamPhone');
+      const eBtn = document.getElementById('btnCamEsp32');
+      const pCtrl = document.getElementById('phoneCamControls');
+      const eCtrl = document.getElementById('esp32CamControls');
+
+      if (mode === 'phone') {
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition';
+        eBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 transition';
+        pCtrl.classList.remove('hidden');
+        eCtrl.classList.add('hidden');
+        document.getElementById('esp32CamImg').classList.add('hidden');
+      } else {
+        stopPhoneCamera();
+        eBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition';
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 transition';
+        eCtrl.classList.remove('hidden');
+        eCtrl.classList.add('flex');
+        pCtrl.classList.add('hidden');
+      }
+    }
+
+    async function startPhoneCamera() {
+      try {
+        if (state.mediaStream) state.mediaStream.getTracks().forEach(t => t.stop());
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: state.facingMode },
+          audio: false
+        });
+        state.mediaStream = stream;
+
+        const mainVid = document.getElementById('mainCameraVideo');
+        const pipVid = document.getElementById('facePipVideo');
+        mainVid.srcObject = stream;
+        pipVid.srcObject = stream;
+
+        mainVid.classList.remove('hidden');
+        document.getElementById('esp32CamImg').classList.add('hidden');
+        document.getElementById('camPlaceholder').classList.add('hidden');
+        document.getElementById('facePipCamBox').classList.remove('hidden');
+
+        const badge = document.getElementById('camLiveBadge');
+        badge.textContent = 'LIVE CAM';
+        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-rose-600 text-white font-bold animate-pulse';
+        showToast('📷 Robot camera started!');
+      } catch (err) {
+        showToast('⚠️ Camera permission denied or unavailable.');
+      }
+    }
+
+    function flipPhoneCamera() {
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      startPhoneCamera();
+    }
+
+    function stopPhoneCamera() {
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach(t => t.stop());
+        state.mediaStream = null;
+      }
+      document.getElementById('mainCameraVideo').classList.add('hidden');
+      document.getElementById('facePipCamBox').classList.add('hidden');
+      document.getElementById('camPlaceholder').classList.remove('hidden');
+
+      const badge = document.getElementById('camLiveBadge');
+      badge.textContent = 'OFFLINE';
+      badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold';
+    }
+
+    function connectEsp32Cam() {
+      const url = document.getElementById('espCamUrlInput').value.trim();
+      if (!url) return;
+      state.espCamUrl = url;
+      localStorage.setItem('astra_esp_cam', url);
+
+      const img = document.getElementById('esp32CamImg');
+      img.src = url;
+      img.classList.remove('hidden');
+      document.getElementById('mainCameraVideo').classList.add('hidden');
+      document.getElementById('camPlaceholder').classList.add('hidden');
+
+      const badge = document.getElementById('camLiveBadge');
+      badge.textContent = 'ESP32 STREAM';
+      badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold';
+      showToast('📡 Connecting to ESP32-CAM stream...');
+    }
+
+    function handleEspCamError() {
+      if (state.camMode === 'esp32') {
+        document.getElementById('esp32CamImg').classList.add('hidden');
+        document.getElementById('camPlaceholder').classList.remove('hidden');
+        showToast('⚠️ Unable to reach ESP32-CAM URL. Verify IP & Wi-Fi.');
+      }
+    }
+
+    function takeCameraSnapshot() {
+      const video = document.getElementById('mainCameraVideo');
+      if (!state.mediaStream || video.classList.contains('hidden')) {
+        showToast('Start the device camera first!');
+        return;
+      }
+      const canvas = document.getElementById('snapshotCanvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('snapshotImg').src = dataUrl;
+      document.getElementById('downloadSnapLink').href = dataUrl;
+      document.getElementById('snapshotPreviewBox').classList.remove('hidden');
+      showToast('📸 Snapshot captured!');
+    }
+
+    // ==========================================
+    // 7. 4WD DRIVE & WIRELESS 4-CHANNEL RELAYS
+    // ==========================================
+    function sendMoveCommand(dir) {
+      const map = { forward: 'FORWARD ▲', backward: 'BACKWARD ▼', left: 'LEFT ◀', right: 'RIGHT ▶', stop: 'STOPPED 🛑' };
+      document.getElementById('lastMoveLabel').textContent = map[dir] || dir.toUpperCase();
+
+      if (dir === 'forward' && state.telemetry.dist < 20) {
+        showToast('⚠️ Obstacle detected (<20cm)! Auto-stopped.');
+        document.getElementById('lastMoveLabel').textContent = 'OBSTACLE HALT';
+        return;
+      }
+
+      if (!state.demoMode) {
+        fetch(`${state.espIp}/move?dir=${dir}`).catch(() => {});
+      } else {
+        showToast(`🤖 Drive: ${map[dir]}`);
+      }
+    }
+
+    function toggleRelay(ch) {
+      setRelayState(ch, !state.relays[ch - 1]);
+    }
+
+    function setRelayState(ch, isOn) {
+      state.relays[ch - 1] = isOn;
+      updateRelayButtonUI(ch, isOn);
+
+      if (!state.demoMode) {
+        fetch(`${state.relayIp}/relay?ch=${ch}&state=${isOn ? 1 : 0}`).catch(() => {});
+      } else {
+        showToast(`🏠 Wireless Relay ${ch}: ${isOn ? 'ON' : 'OFF'}`);
+      }
+    }
+
+    function updateRelayButtonUI(ch, isOn) {
+      const btn = document.getElementById(`relay${ch}Btn`);
+      const txt = document.getElementById(`relay${ch}Text`);
+      const activeStyles = [
+        'bg-amber-400 text-slate-950 shadow-[0_0_12px_#fbbf24]',
+        'bg-cyan-400 text-slate-950 shadow-[0_0_12px_#22d3ee]',
+        'bg-emerald-400 text-slate-950 shadow-[0_0_12px_#34d399]',
+        'bg-purple-400 text-slate-950 shadow-[0_0_12px_#c084fc]'
+      ];
+      btn.textContent = isOn ? 'ON' : 'OFF';
+      btn.className = isOn
+        ? `px-4 py-2 rounded-xl text-xs font-bold ${activeStyles[ch - 1]} transition`
+        : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 transition';
+      txt.textContent = isOn ? 'Status: ON' : 'Status: OFF';
+    }
+
+    function allRelaysOff() {
+      [1, 2, 3, 4].forEach(ch => setRelayState(ch, false));
+      showToast('🛑 All 4 wireless relays turned OFF');
+    }
+
+    function openPhoneTask(task, query = '') {
+      if (task === 'youtube') window.open('https://m.youtube.com', '_blank');
+      else if (task === 'music') window.open(`https://m.youtube.com/results?search_query=${encodeURIComponent(query || 'lofi chill music')}`, '_blank');
+      else if (task === 'order') window.open(`https://www.amazon.in/s?k=${encodeURIComponent(query)}`, '_blank');
+    }
+
+    // ==========================================
+    // 8. FIRE / GAS EMERGENCY ALERT & SIREN
+    // ==========================================
+    function triggerEmergencyAlert(hazardType) {
+      if (state.isEmergency) return;
+      state.isEmergency = true;
+      sendMoveCommand('stop');
+      setEmotion('angry');
+
+      document.body.classList.add('danger-pulse');
+      document.getElementById('emergencyBanner').classList.remove('hidden');
+      document.getElementById('emergencyTitle').textContent = `CRITICAL ALERT! ${hazardType} Detected at Home!`;
+
+      document.getElementById('miniSafety').textContent = 'DANGER! 🚨';
+      document.getElementById('miniSafety').className = 'text-xs sm:text-sm font-bold text-rose-400 animate-pulse';
+      document.getElementById('dashSafetyStatus').textContent = `ALERT: ${hazardType}`;
+      document.getElementById('dashSafetyStatus').className = 'text-base sm:text-lg font-bold text-rose-400 animate-pulse mt-0.5';
+      document.getElementById('safetyCard').className = 'glass-panel border border-rose-500 bg-rose-950/60 rounded-2xl p-3';
+
+      if (hazardType.includes('Fire')) document.getElementById('fireVal').textContent = 'YES 🔥';
+      else document.getElementById('gasVal').textContent = 'YES 💨';
+
+      speakText(`Warning! ${hazardType} detected! Please evacuate immediately and tap Call or Send SMS on my screen.`);
+      playSirenSound();
+    }
+
+    function clearEmergency() {
+      state.isEmergency = false;
+      stopSirenSound();
+      setEmotion('normal');
+      document.body.classList.remove('danger-pulse');
+      document.getElementById('emergencyBanner').classList.add('hidden');
+
+      document.getElementById('miniSafety').textContent = 'SECURE ✓';
+      document.getElementById('miniSafety').className = 'text-xs sm:text-sm font-bold text-emerald-400';
+      document.getElementById('dashSafetyStatus').textContent = 'SECURE';
+      document.getElementById('dashSafetyStatus').className = 'text-base sm:text-lg font-bold text-emerald-400 mt-0.5';
+      document.getElementById('safetyCard').className = 'glass-panel border border-emerald-500/30 rounded-2xl p-3';
+      document.getElementById('fireVal').textContent = 'NO';
+      document.getElementById('gasVal').textContent = 'NO';
+      showToast('✅ Emergency alert dismissed');
+    }
+
+    function playSirenSound() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let high = true;
+        alarmInterval = setInterval(() => {
+          if (!state.isEmergency) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(high ? 880 : 620, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+          high = !high;
+        }, 420);
+      } catch (e) {}
+    }
+
+    function stopSirenSound() {
+      if (alarmInterval) clearInterval(alarmInterval);
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    }
+
+    // ==========================================
+    // 9. TELEMETRY SYNC LOOP
+    // ==========================================
+    function startTelemetryLoop() {
+      setInterval(async () => {
+        if (state.demoMode) {
+          state.telemetry.temp = +(28.2 + (Math.random() * 0.6)).toFixed(1);
+          state.telemetry.hum = Math.floor(60 + Math.random() * 4);
+          state.telemetry.dist = Math.floor(52 + Math.random() * 30);
+          updateTelemetryUI();
+        } else {
+          try {
+            const res = await fetch(`${state.espIp}/status`);
+            const data = await res.json();
+            state.telemetry = {
+              temp: data.temp ?? 28.0,
+              hum: data.hum ?? 60,
+              dist: data.dist ?? 50,
+              batt: data.batt ?? 85,
+              fire: !!data.fire,
+              gas: !!data.gas
+            };
+            updateTelemetryUI();
+
+            if (state.telemetry.fire) triggerEmergencyAlert('Fire Hazard');
+            else if (state.telemetry.gas) triggerEmergencyAlert('Gas Leak');
+            else if (state.telemetry.batt < 20 && !state.isEmergency) setEmotion('sleepy');
+          } catch (err) {}
+        }
+      }, 2500);
+    }
+
+    function updateTelemetryUI() {
+      const { temp, hum, dist, batt } = state.telemetry;
+      document.getElementById('miniTemp').textContent = temp;
+      document.getElementById('miniDist').textContent = dist;
+      document.getElementById('miniBatt').textContent = batt;
+
+      document.getElementById('camHudDist').textContent = dist;
+      document.getElementById('camHudTemp').textContent = temp;
+
+      document.getElementById('dashTemp').textContent = temp;
+      document.getElementById('dashHum').textContent = hum;
+      document.getElementById('dashDist').textContent = dist;
+      document.getElementById('dashBatt').textContent = batt;
+      document.getElementById('battBar').style.width = `${batt}%`;
+
+      const obsEl = document.getElementById('obstacleStatus');
+      if (dist < 20) {
+        obsEl.textContent = '⚠️ Obstacle Ahead (Stop)';
+        obsEl.className = 'text-[11px] text-rose-400 mt-0.5 font-bold';
+      } else {
+        obsEl.textContent = 'Path Clear';
+        obsEl.className = 'text-[11px] text-emerald-400 mt-0.5 font-medium';
+      }
+    }
+  </script>
+</body>
+</html>
